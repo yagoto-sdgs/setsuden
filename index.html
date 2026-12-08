@@ -1691,6 +1691,26 @@
     /**
      * 送信処理（DEMO_MODE / 本番GAS連携）
      */
+    /**
+     * 端末ごとの匿名ID（同じブラウザからの重複回答を見分けるため）
+     * ランダムな英数字をこのブラウザに保存するだけで、個人を特定する情報は含まない
+     */
+    function getDeviceId() {
+      const KEY = 'setsuden_device_id';
+      try {
+        let id = localStorage.getItem(KEY);
+        if (!id || !/^[A-Za-z0-9]{8,32}$/.test(id)) {
+          const bytes = new Uint8Array(8);
+          crypto.getRandomValues(bytes);
+          id = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+          localStorage.setItem(KEY, id);
+        }
+        return id;
+      } catch (e) {
+        return '';
+      }
+    }
+
     async function handleSubmit() {
       if (state.isSubmitting) return;
       state.isSubmitting = true;
@@ -1715,7 +1735,8 @@
         q4_other: state.answers.q4_other.trim(),
         member_name: state.answers.member_name.trim(),
         member_contact: state.answers.member_contact.trim(),
-        member_note: state.answers.member_note.trim()
+        member_note: state.answers.member_note.trim(),
+        device_id: getDeviceId()
       };
 
       state.lastPayload = payload;
