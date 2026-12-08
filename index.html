@@ -123,6 +123,11 @@
       margin-bottom: 12px;
     }
 
+    /* 意味のまとまりの途中で改行させない（画面幅が足りないときはまとまりごと次の行へ） */
+    .nw {
+      display: inline-block;
+    }
+
     .header-org {
       margin: 0;
       font-size: 11px;
@@ -893,7 +898,7 @@
     <header class="app-header">
       <div class="header-top">
         <div>
-          <p class="header-org">八事日赤 SDGs・グリーンホスピタル委員会</p>
+          <p class="header-org"><span class="nw">八事日赤</span> <span class="nw"><span class="nw">SDGs・</span><span class="nw">グリーンホスピタル委員会</span></span></p>
           <h1 id="header-step" class="header-step">START</h1>
         </div>
         <span id="header-badge" class="header-badge">完全無記名</span>
@@ -1252,8 +1257,8 @@
           </div>
 
           <h2 class="cover-title">
-            その電気、気になっていませんか？
-            <span class="cover-subtitle">― みんなで見つける職場の節電アイデア</span>
+            <span class="nw">その電気、</span><span class="nw">気になっていませんか？</span>
+            <span class="cover-subtitle"><span class="nw">― みんなで見つける</span><span class="nw">職場の節電アイデア</span></span>
           </h2>
 
           <div class="cover-lead">
