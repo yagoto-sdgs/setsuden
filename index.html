@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>その電気、気になっていませんか？ ― みんなで見つける職場の節電アイデア</title>
+  <style>
+    /* =========================================================================
+       ベース・デザイントークン（完全オフライン・ピュアCSS）
+       ========================================================================= */
+    :root {
+      --color-bg-page: #F4F4F5;
+      --color-bg-card: #FFFFFF;
+      --color-bg-subtle: #FAFAFA;
+      --color-bg-muted: #F4F4F5;
+      --color-charcoal: #18181B;
+      --color-charcoal-soft: #27272A;
+      --color-charcoal-line: #3F3F46;
+      --color-pop: #EC4899;
+      --color-pop-dark: #DB2777;
+      --color-pop-light: #FDF2F8;
+      --color-pop-soft: #FCE7F3;
+      --color-text-main: #18181B;
+      --color-text-body: #3F3F46;
+      --color-text-muted: #71717A;
+      --color-border: #E4E4E7;
+      --color-border-strong: #D4D4D8;
+      --radius-card: 24px;
+      --radius-box: 16px;
+      --radius-input: 14px;
+      --radius-pill: 9999px;
+      --shadow-card: 0 20px 45px -12px rgba(24, 24, 27, 0.14), 0 4px 12px -4px rgba(24, 24, 27, 0.06);
+      --shadow-pop: 0 8px 20px -4px rgba(236, 72, 153, 0.35);
+      --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      color: var(--color-text-main);
+      background-color: var(--color-bg-page);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    /* =========================================================================
+       アプリ外枠コンテナ（スマホ全幅 / PC中央520pxカード）
+       ========================================================================= */
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100vh;
+      background-color: var(--color-bg-card);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: clip;
+    }
+
+    @media (min-width: 640px) {
+      body {
+        padding: 24px 16px;
+        align-items: flex-start;
+      }
+
+      .app-shell {
+        min-height: 760px;
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+        border: 1px solid rgba(228, 228, 231, 0.9);
+      }
+    }
+
+    /* =========================================================================
+       固定ヘッダー（チャコールブラック #18181B）
+       ========================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: var(--color-charcoal);
+      color: #FFFFFF;
+      padding: 16px 20px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+    }
+
+    @media (min-width: 640px) {
+      .app-header {
+        border-top-left-radius: var(--radius-card);
+        border-top-right-radius: var(--radius-card);
+      }
+    }
+
+    .header-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .header-org {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #A1A1AA;
+    }
+
+    .header-step {
+      margin: 2px 0 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+      color: #FFFFFF;
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      background-color: var(--color-charcoal-soft);
+      color: #E4E4E7;
+      border: 1px solid var(--color-charcoal-line);
+      white-space: nowrap;
+    }
+
+    /* 5分割プログレスバー */
+    .progress-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .progress-segment {
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background-color: var(--color-charcoal-line);
+      transition: background-color 0.3s ease;
+    }
+
+    .progress-segment.active {
+      background-color: var(--color-pop);
+    }
+
+    /* =========================================================================
+       メインコンテンツ領域
+       ========================================================================= */
+    .app-main {
+      flex: 1 0 auto;
+      padding: 24px 20px 112px;
+    }
+
+    @media (min-width: 640px) {
+      .app-main {
+        padding: 28px 24px 36px;
+      }
+    }
+
+    /* 画面切り替えアニメーション */
+    @keyframes screenFadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .screen-view {
+      animation: screenFadeSlide 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* =========================================================================
+       表紙画面スタイル
+       ========================================================================= */
+    .org-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background-color: var(--color-pop-soft);
+      color: var(--color-pop-dark);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .cover-title {
+      margin: 0 0 18px;
+      font-size: 23px;
+      font-weight: 800;
+      line-height: 1.38;
+      color: var(--color-text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .cover-subtitle {
+      display: block;
+      margin-top: 6px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--color-pop-dark);
+    }
+
+    .cover-lead {
+      font-size: 15px;
+      line-height: 1.72;
+      color: var(--color-text-body);
+      margin-bottom: 20px;
+    }
+
+    .cover-lead p {
+      margin: 0 0 10px;
+    }
+
+    .cover-lead p:last-child {
+      margin-bottom: 0;
+    }
+
+    .point-card {
+      background-color: var(--color-bg-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-box);
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .point-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .point-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background-color: var(--color-pop-soft);
+      color: var(--color-pop-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .point-text {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--color-text-main);
+    }
+
+    .safe-box {
+      background-color: var(--color-pop-light);
+      border: 1px solid #FBCFE8;
+      border-radius: var(--radius-box);
+      padding: 15px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .safe-box-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background-color: #FFFFFF;
+      color: var(--color-pop-dark);
+      border: 1px solid #FBCFE8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .safe-box-text {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.68;
+      color: var(--color-text-main);
+    }
+
+    .cover-closing {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--color-text-muted);
+    }
+
+    /* =========================================================================
+       設問画面スタイル（Q1〜Q4）
+       ========================================================================= */
+    .q-header {
+      margin-bottom: 18px;
+    }
+
+    .q-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .q-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background-color: var(--color-pop-soft);
+      color: var(--color-pop-dark);
+    }
+
+    .q-pill.optional {
+      background-color: var(--color-bg-muted);
+      color: var(--color-text-body);
+    }
+
+    .q-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--color-pop-dark);
+    }
+
+    .q-title {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.4;
+      color: var(--color-text-main);
+    }
+
+    .q-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.68;
+      color: var(--color-text-body);
+    }
+
+    /* ボックス型タップ選択肢 */
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-item {
+      width: 100%;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 15px 16px;
+      border-radius: var(--radius-box);
+      border: 2px solid var(--color-border);
+      background-color: #FFFFFF;
+      color: var(--color-text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--color-border-strong);
+      background-color: #FAFAFA;
+    }
+
+    .choice-btn:active {
+      transform: scale(0.985);
+    }
+
+    .choice-btn.selected {
+      background-color: var(--color-pop-light);
+      border-color: var(--color-pop);
+      color: #9D174D;
+      box-shadow: 0 2px 10px rgba(236, 72, 153, 0.14);
+    }
+
+    .choice-label {
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    .check-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 2px solid var(--color-border-strong);
+      background-color: var(--color-bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.2s ease;
+    }
+
+    @keyframes popCheck {
+      0% {
+        transform: scale(0.65);
+      }
+      65% {
+        transform: scale(1.15);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .choice-btn.selected .check-badge {
+      border-color: var(--color-pop);
+      background-color: var(--color-pop);
+      color: #FFFFFF;
+      animation: popCheck 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .check-svg {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .choice-btn.selected .check-svg {
+      opacity: 1;
+    }
+
+    /* 「その他」入力欄のスムーズ展開 */
+    .other-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      margin-top: 0;
+      transition: grid-template-rows 0.24s ease, opacity 0.22s ease, margin-top 0.24s ease;
+    }
+
+    .other-wrap.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 8px;
+    }
+
+    .other-inner {
+      overflow: hidden;
+    }
+
+    /* フォーム入力欄共通 */
+    .text-input,
+    .text-area {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px; /* 16px未満だとiPhoneでタップ時に画面が拡大されるため */
+      color: var(--color-text-main);
+      background-color: var(--color-bg-subtle);
+      border: 1.5px solid var(--color-border-strong);
+      border-radius: var(--radius-input);
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .text-input.other-accent {
+      border: 2px solid rgba(236, 72, 153, 0.55);
+      background-color: #FFFFFF;
+    }
+
+    .text-input:focus,
+    .text-area:focus {
+      border-color: var(--color-pop);
+      background-color: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.16);
+    }
+
+    .text-area {
+      resize: vertical;
+      min-height: 92px;
+      line-height: 1.6;
+    }
+
+    .extra-section {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-text-main);
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+
+    /* =========================================================================
+       任意募集画面スタイル
+       ========================================================================= */
+    .final-note-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background-color: var(--color-bg-subtle);
+      border: 1px solid var(--color-border);
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--color-text-muted);
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    /* =========================================================================
+       完了画面・デモ確認パネル
+       ========================================================================= */
+    .complete-wrap {
+      text-align: center;
+      padding-top: 16px;
+    }
+
+    @keyframes completeBounce {
+      0% {
+        transform: scale(0.55);
+        opacity: 0;
+      }
+      65% {
+        transform: scale(1.08);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .complete-circle {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 20px;
+      border-radius: 9999px;
+      background-color: var(--color-pop-soft);
+      color: var(--color-pop);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: completeBounce 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .complete-title {
+      margin: 0 0 16px;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--color-text-main);
+    }
+
+    .complete-message {
+      margin: 0;
+      text-align: left;
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: var(--color-text-body);
+      background-color: var(--color-bg-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-box);
+      padding: 18px;
+    }
+
+    .demo-panel {
+      margin-top: 26px;
+      text-align: left;
+    }
+
+    .demo-details {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-box);
+      background-color: var(--color-bg-subtle);
+      overflow: hidden;
+    }
+
+    .demo-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--color-text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .demo-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .demo-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .demo-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background-color: var(--color-pop);
+      flex-shrink: 0;
+    }
+
+    .demo-chevron {
+      color: var(--color-text-muted);
+      transition: transform 0.2s ease;
+    }
+
+    .demo-details[open] .demo-chevron {
+      transform: rotate(180deg);
+    }
+
+    .demo-body {
+      background-color: #FFFFFF;
+      border-top: 1px solid var(--color-border);
+      padding: 14px 16px;
+      font-size: 12.5px;
+      color: var(--color-text-body);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .demo-row {
+      padding-bottom: 9px;
+      border-bottom: 1px solid #F4F4F5;
+    }
+
+    .demo-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .demo-key {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--color-text-muted);
+      margin-bottom: 3px;
+    }
+
+    .demo-val {
+      display: block;
+      color: var(--color-text-main);
+      word-break: break-word;
+    }
+
+    .demo-other {
+      margin-top: 3px;
+      color: var(--color-pop-dark);
+      font-weight: 600;
+    }
+
+    .skip-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .skip-tag.skipped {
+      background-color: #FEF3C7;
+      color: #92400E;
+    }
+
+    .skip-tag.answered {
+      background-color: #F4F4F5;
+      color: #3F3F46;
+    }
+
+    .reset-btn {
+      margin-top: 14px;
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: var(--radius-box);
+      border: 2px solid var(--color-border);
+      background-color: #FFFFFF;
+      color: var(--color-text-main);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .reset-btn:hover {
+      background-color: var(--color-bg-subtle);
+    }
+
+    .reset-btn:active {
+      transform: scale(0.985);
+    }
+
+    /* =========================================================================
+       下部固定ナビゲーションバー
+       ========================================================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      z-index: 30;
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-top: 1px solid var(--color-border);
+      padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (min-width: 640px) {
+      .bottom-nav {
+        position: sticky;
+        left: auto;
+        transform: none;
+        border-bottom-left-radius: var(--radius-card);
+        border-bottom-right-radius: var(--radius-card);
+        padding: 16px 24px;
+      }
+    }
+
+    .bottom-nav.hidden {
+      display: none;
+    }
+
+    .nav-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: var(--radius-box);
+      background-color: var(--color-pop-dark);
+      color: #FFFFFF;
+      font-size: 15.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow-pop);
+      transition: background-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: #BE185D;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary.inactive {
+      background-color: #E4E4E7;
+      color: #A1A1AA;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-primary.inactive:hover {
+      background-color: #E4E4E7;
+    }
+
+    .btn-secondary {
+      padding: 14px 18px;
+      border-radius: var(--radius-box);
+      border: 2px solid var(--color-border);
+      background-color: #FFFFFF;
+      color: var(--color-text-body);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--color-bg-subtle);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.975);
+    }
+
+    .btn-secondary:disabled,
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    /* スピナーアニメーション */
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .spinner {
+      animation: spin 0.8s linear infinite;
+    }
+
+    /* =========================================================================
+       トースト通知（alert()の代替）
+       ========================================================================= */
+    .toast {
+      position: fixed;
+      top: 84px;
+      left: 50%;
+      transform: translate(-50%, -8px);
+      z-index: 50;
+      background-color: var(--color-charcoal);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      max-width: 90vw;
+      text-align: center;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 固定ヘッダー -->
+    <header class="app-header">
+      <div class="header-top">
+        <div>
+          <p class="header-org">八事日赤 SDGs・グリーンホスピタル委員会</p>
+          <h1 id="header-step" class="header-step">START</h1>
+        </div>
+        <span id="header-badge" class="header-badge">完全無記名</span>
+      </div>
+      <!-- 5分割プログレスバー -->
+      <div class="progress-grid" aria-label="回答の進捗">
+        <div id="prog-1" class="progress-segment"></div>
+        <div id="prog-2" class="progress-segment"></div>
+        <div id="prog-3" class="progress-segment"></div>
+        <div id="prog-4" class="progress-segment"></div>
+        <div id="prog-5" class="progress-segment"></div>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ領域 -->
+    <main id="app-content" class="app-main"></main>
+
+    <!-- 下部固定ナビゲーションバー -->
+    <footer id="bottom-nav" class="bottom-nav"></footer>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 本番GAS連携設定
+     * =========================================================================
+     * 本番運用時は、GASのウェブアプリURLを GAS_ENDPOINT_URL に設定し、
+     * DEMO_MODE を false に変更してください。
+     */
+    const DEMO_MODE = true;
+    const GAS_ENDPOINT_URL = "";
+
+    /**
+     * 回答期限（表紙に表示）。委員会で決まったら書き換えてください。
+     * 例："12月25日（金）"
+     */
+    const SURVEY_DEADLINE = "12月○日（○）";
+
+    /**
+     * =========================================================================
+     * 確定済み設問データ定義
+     * =========================================================================
+     */
+    const QUESTIONS = {
+      q1: {
+        id: 'q1',
+        headerLabel: 'Q1 / 4',
+        badge: '必須・複数選択可',
+        title: '職場で「もったいない」と感じる場面と場所',
+        question: 'ご自身の職場やよく通る場所で、「家なら消すのに」「ちょっと気になる」と感じる場面はありますか。夏の冷房や冬の暖房の時期も思い出して、あてはまるものをすべて選んでください。',
+        exclusiveOption: '特に気になる場面はない',
+        otherOption: 'その他',
+        otherPlaceholder: '気になる場面をご記入ください',
+        options: [
+          '誰もいない部屋（更衣室・休憩室・会議室・当直室など）の照明がついたまま',
+          '誰もいない部屋のエアコンがついたまま',
+          '昼間、十分に明るい場所の照明がついている',
+          '休日や時間外に、使われていない外来エリアなどの照明・BGM・空調がついたまま',
+          '冷房・暖房が効きすぎている（夏に寒い、冬に暑い）',
+          '使っていないパソコンや複合機（コピー機）などの電源が入ったまま',
+          '特に気になる場面はない',
+          'その他'
+        ]
+      },
+      q2: {
+        id: 'q2',
+        headerLabel: 'Q2 / 4',
+        badge: '必須・複数選択可',
+        title: '「そのまま」になってしまう理由',
+        question: 'Q1で選んだ場面が「そのまま」になってしまうのは、なぜだと思いますか。ご自身の感覚に近いものをすべて選んでください。',
+        exclusiveOption: '特に思い当たらない',
+        otherOption: 'その他',
+        otherPlaceholder: '理由をご記入ください',
+        options: [
+          '消してよいのか（止めてよいのか）わからない',
+          'まだ誰かが使うかもしれないと思う',
+          '誰が消すのか決まっていない（自分の役割ではない気がする）',
+          '忙しくて気が回らない',
+          '特に思い当たらない',
+          'その他'
+        ]
+      },
+      q3: {
+        id: 'q3',
+        headerLabel: 'Q3 / 4',
+        badge: '必須・複数選択可',
+        title: '無理なくできそうな取り組み',
+        question: '次のうち、「これなら無理なくできそう」「やってみてもよい」と思う取り組みをすべて選んでください。',
+        exclusiveOption: '特にない',
+        otherOption: 'その他（ほかのアイデアがあればぜひ）',
+        otherPlaceholder: 'アイデアがあればぜひご記入ください',
+        options: [
+          '消してよいスイッチに「消してOK」の目印をつける',
+          '最後に部屋を出る人が照明・エアコンを切る（ルールにして掲示する）',
+          '人通りの少ない廊下などの照明を間引く（一部を消す）',
+          '使っていない時間帯は、タイマーで照明や機器を切る',
+          'エアコンの設定温度の目安を決めて共有する（職員エリア中心）',
+          '夜間・休日など使わない時間帯の複合機（コピー機）の電源を切る',
+          '上下2階程度の移動は階段を使う（消費カロリー掲示など）',
+          '特にない',
+          'その他（ほかのアイデアがあればぜひ）'
+        ]
+      },
+      q4: {
+        id: 'q4',
+        headerLabel: 'Q4 / 4',
+        badge: '必須・複数選択可',
+        title: '節電を進めるうえで「避けてほしいこと」',
+        question: '節電を進めるうえで、「これは避けてほしい」「これは困る」と思うことがあれば、すべて選んでください。',
+        exclusiveOption: '特にない',
+        otherOption: 'その他',
+        otherPlaceholder: '避けてほしいこと・困ることをご記入ください',
+        options: [
+          '暗くて作業や移動がしづらくなる',
+          '暑さや寒さを我慢することになる',
+          '手間や確認作業が増えて、業務の負担になる',
+          '消し忘れなどを、個人や部署が指摘・注意される',
+          '医療機器の稼働や安全衛生面に影響が出る',
+          '特にない',
+          'その他'
+        ]
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 状態管理
+     * =========================================================================
+     */
+    function createInitialState() {
+      return {
+        currentScreen: 'cover', // 'cover' | 'q1' | 'q2' | 'q3' | 'q4' | 'final' | 'complete'
+        isSubmitting: false,
+        lastPayload: null,
+        answers: {
+          q1_choices: [],
+          q1_other: '',
+          q1_place_idea: '',
+          q2_skipped: false,
+          q2_choices: [],
+          q2_other: '',
+          q3_choices: [],
+          q3_other: '',
+          q4_choices: [],
+          q4_other: '',
+          member_name: '',
+          member_contact: '',
+          member_note: ''
+        }
+      };
+    }
+
+    let state = createInitialState();
+
+    // DOM参照
+    const appContent = document.getElementById('app-content');
+    const bottomNav = document.getElementById('bottom-nav');
+    const headerStep = document.getElementById('header-step');
+    const headerBadge = document.getElementById('header-badge');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimer = null;
+
+    /**
+     * トースト通知を表示
+     */
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 2600);
+    }
+
+    /**
+     * HTMLエスケープ
+     */
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /**
+     * Q1で「特に気になる場面はない」のみ選択されているか判定
+     */
+    function shouldSkipQ2() {
+      const q1 = state.answers.q1_choices;
+      return q1.length === 1 && q1[0] === QUESTIONS.q1.exclusiveOption;
+    }
+
+    /**
+     * ヘッダー表示・5分割プログレスバー更新
+     */
+    function updateHeader() {
+      const screen = state.currentScreen;
+      let stepText = 'START';
+      let badgeText = '完全無記名';
+      let progressLevel = 0;
+
+      if (screen === 'cover') {
+        stepText = 'START';
+        badgeText = '約1〜2分・無記名';
+        progressLevel = 0;
+      } else if (screen === 'q1') {
+        stepText = 'Q1 / 4';
+        badgeText = 'あと3問';
+        progressLevel = 1;
+      } else if (screen === 'q2') {
+        stepText = 'Q2 / 4';
+        badgeText = 'あと2問';
+        progressLevel = 2;
+      } else if (screen === 'q3') {
+        stepText = 'Q3 / 4';
+        badgeText = 'あと1問';
+        progressLevel = 3;
+      } else if (screen === 'q4') {
+        stepText = 'Q4 / 4';
+        badgeText = '最後の質問';
+        progressLevel = 4;
+      } else if (screen === 'final') {
+        stepText = '任意';
+        badgeText = '送信前・空欄OK';
+        progressLevel = 5;
+      } else if (screen === 'complete') {
+        stepText = '完了';
+        badgeText = '送信完了';
+        progressLevel = 5;
+      }
+
+      headerStep.textContent = stepText;
+      headerBadge.textContent = badgeText;
+
+      for (let i = 1; i <= 5; i++) {
+        const seg = document.getElementById('prog-' + i);
+        if (i <= progressLevel) {
+          seg.classList.add('active');
+        } else {
+          seg.classList.remove('active');
+        }
+      }
+    }
+
+    /**
+     * 画面遷移＆トップへスムーズスクロール
+     */
+    let historyEnabled = false;
+
+    function navigateTo(screen, fromHistory) {
+      state.currentScreen = screen;
+      if (historyEnabled && !fromHistory) {
+        try {
+          history.pushState({ screen: screen }, '');
+        } catch (e) {
+          historyEnabled = false;
+        }
+      }
+      render();
+      try {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (e) {
+        window.scrollTo(0, 0);
+      }
+    }
+
+    /**
+     * 選択肢タップ時の排他制御・トグル処理
+     */
+    function toggleChoice(qId, optionText) {
+      const qConfig = QUESTIONS[qId];
+      const key = qId + '_choices';
+      const otherKey = qId + '_other';
+      let selected = state.answers[key].slice();
+      const isExclusive = optionText === qConfig.exclusiveOption;
+      const exists = selected.includes(optionText);
+
+      if (exists) {
+        selected = selected.filter(item => item !== optionText);
+        if (optionText === qConfig.otherOption) {
+          state.answers[otherKey] = '';
+        }
+      } else {
+        if (isExclusive) {
+          // 排他選択肢を選んだ場合は他を全解除
+          selected = [optionText];
+          state.answers[otherKey] = '';
+        } else {
+          // 通常選択肢を選んだ場合は排他選択肢を解除
+          selected = selected.filter(item => item !== qConfig.exclusiveOption);
+          selected.push(optionText);
+        }
+      }
+
+      state.answers[key] = selected;
+      updateQuestionChoicesUI(qId);
+      updateBottomNav();
+    }
+
+    /**
+     * 選択肢ボタンの状態・選択件数・「その他」入力欄の展開を部分更新
+     */
+    function updateQuestionChoicesUI(qId) {
+      const qConfig = QUESTIONS[qId];
+      const selected = state.answers[qId + '_choices'];
+      const buttons = document.querySelectorAll('[data-q-choice="' + qId + '"]');
+
+      buttons.forEach(btn => {
+        const val = btn.getAttribute('data-value');
+        if (selected.includes(val)) {
+          btn.classList.add('selected');
+          btn.setAttribute('aria-pressed', 'true');
+        } else {
+          btn.classList.remove('selected');
+          btn.setAttribute('aria-pressed', 'false');
+        }
+      });
+
+      // 選択件数表示を更新
+      const countEl = document.getElementById('q-count-' + qId);
+      if (countEl) {
+        countEl.textContent = selected.length > 0 ? selected.length + '件選択中' : '';
+      }
+
+      // 「その他」入力欄の開閉
+      const otherWrap = document.getElementById('other-wrap-' + qId);
+      const otherInput = document.getElementById('other-input-' + qId);
+      if (otherWrap && otherInput) {
+        if (selected.includes(qConfig.otherOption)) {
+          otherWrap.classList.add('open');
+        } else {
+          otherWrap.classList.remove('open');
+          otherInput.value = '';
+        }
+      }
+    }
+
+    /**
+     * 画面描画：表紙
+     */
+    function renderCover() {
+      return `
+        <div class="screen-view">
+          <div class="org-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <span>SDGs・グリーンホスピタル委員会</span>
+          </div>
+
+          <h2 class="cover-title">
+            その電気、気になっていませんか？
+            <span class="cover-subtitle">― みんなで見つける職場の節電アイデア</span>
+          </h2>
+
+          <div class="cover-lead">
+            <p>SDGs委員会では、管財課と連携し、節電の取り組みを始めます。</p>
+            <p>その第一歩として、みなさんが日頃、電気の使い方について「ちょっと気になる」「こうしたら節電できるのでは？」と感じていることを教えてください。</p>
+            <p>みなさんから寄せられた声を参考に、できることから具体的な取り組みにつなげていきます。</p>
+          </div>
+
+          <div class="point-card">
+            <div class="point-row">
+              <div class="point-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <polyline points="12 7 12 12 15 14"></polyline>
+                </svg>
+              </div>
+              <p class="point-text"><strong>所要時間：約1〜2分</strong>（タップで簡単に答えられます）</p>
+            </div>
+
+            <div class="point-row">
+              <div class="point-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  <polyline points="9 12 11 14 15 10"></polyline>
+                </svg>
+              </div>
+              <p class="point-text"><strong>完全無記名です</strong>（ログイン不要）</p>
+            </div>
+
+            <div class="point-row">
+              <div class="point-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+              </div>
+              <p class="point-text"><strong>回答期限：${escapeHtml(SURVEY_DEADLINE)}まで</strong></p>
+            </div>
+          </div>
+
+          <div class="safe-box">
+            <div class="safe-box-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </div>
+            <p class="safe-box-text">
+              「暗い・暑い・寒い」を我慢する節電はめざしていません。患者さんの安全、職員の安全と健康、医療機器に関わる電気は対象外です。「誰もいないのに点いている」といった、もったいないを見つけるためのアンケートです。
+            </p>
+          </div>
+
+          <p class="cover-closing">
+            誰かや、どこかの部署を責めるためのものでもありません。ご自身の職場や、よく通る場所を思い浮かべながら、気軽にお答えください。
+          </p>
+        </div>
+      `;
+    }
+
+    /**
+     * 画面描画：設問（Q1〜Q4）
+     */
+    function renderQuestion(qId) {
+      const q = QUESTIONS[qId];
+      const selected = state.answers[qId + '_choices'];
+      const otherVal = state.answers[qId + '_other'];
+      const isOtherOpen = selected.includes(q.otherOption);
+
+      const optionsHtml = q.options.map(opt => {
+        const isSelected = selected.includes(opt);
+        const isOther = opt === q.otherOption;
+
+        const otherFieldHtml = isOther ? `
+          <div id="other-wrap-${qId}" class="other-wrap ${isOtherOpen ? 'open' : ''}">
+            <div class="other-inner">
+              <input
+                type="text"
+                id="other-input-${qId}"
+                class="text-input other-accent"
+                maxlength="200"
+                value="${escapeHtml(otherVal)}"
+                placeholder="${escapeHtml(q.otherPlaceholder)}"
+                oninput="state.answers['${qId}_other'] = this.value"
+              />
+            </div>
+          </div>
+        ` : '';
+
+        return `
+          <div class="choice-item">
+            <button
+              type="button"
+              class="choice-btn ${isSelected ? 'selected' : ''}"
+              data-q-choice="${qId}"
+              data-value="${escapeHtml(opt)}"
+              aria-pressed="${isSelected ? 'true' : 'false'}"
+              onclick="toggleChoice('${qId}', this.getAttribute('data-value'))"
+            >
+              <span class="choice-label">${escapeHtml(opt)}</span>
+              <span class="check-badge" aria-hidden="true">
+                <svg class="check-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
+            </button>
+            ${otherFieldHtml}
+          </div>
+        `;
+      }).join('');
+
+      const q1FreeTextHtml = qId === 'q1' ? `
+        <div class="extra-section">
+          <label for="q1-place-idea" class="field-label">
+            具体的な場所やアイデアがあれば、一言でも教えてください（任意）
+          </label>
+          <textarea
+            id="q1-place-idea"
+            class="text-area"
+            rows="3"
+            maxlength="500"
+            placeholder="例：「○棟3階の会議室の照明」「更衣室や当直室のエアコン」「休日の○○外来フロアの照明・音楽」など"
+            oninput="state.answers.q1_place_idea = this.value"
+          >${escapeHtml(state.answers.q1_place_idea)}</textarea>
+        </div>
+      ` : '';
+
+      return `
+        <div class="screen-view">
+          <div class="q-header">
+            <div class="q-meta-row">
+              <span class="q-pill">${escapeHtml(q.badge)}</span>
+              <span id="q-count-${qId}" class="q-count">${selected.length > 0 ? selected.length + '件選択中' : ''}</span>
+            </div>
+            <h2 class="q-title">${escapeHtml(q.title)}</h2>
+            <p class="q-desc">${escapeHtml(q.question)}</p>
+          </div>
+
+          <div class="choices-list">
+            ${optionsHtml}
+          </div>
+
+          ${q1FreeTextHtml}
+        </div>
+      `;
+    }
+
+    /**
+     * 画面描画：最後に（任意：プロジェクト協力メンバー募集）
+     */
+    function renderFinal() {
+      return `
+        <div class="screen-view">
+          <div class="q-header">
+            <div class="q-meta-row">
+              <span class="q-pill optional">任意入力・空欄のまま送信OK</span>
+            </div>
+            <h2 class="q-title">最後に（任意）：一緒に考えてくれる方へ</h2>
+            <p class="q-desc">
+              アンケートは以上です。このまま「送信する」を押していただければ、無記名のまま完了します。もし「集まったアイデアを形にするところにも関わってみたい」という方がいらっしゃれば、お名前と連絡先を教えてください。SDGs委員会からご連絡します。関心がある、という程度でかまいません。
+            </p>
+            <div class="final-note-box">
+              ※お名前・連絡先は、アンケートの回答とは別に保存され、回答内容と結びつくことはありません。空欄のまま送信すれば、そのまま完了します。
+            </div>
+          </div>
+
+          <div class="form-stack">
+            <div>
+              <label for="member-name" class="field-label">お名前</label>
+              <input
+                type="text"
+                id="member-name"
+                class="text-input"
+                maxlength="100"
+                value="${escapeHtml(state.answers.member_name)}"
+                placeholder="例：山田 太郎"
+                oninput="state.answers.member_name = this.value"
+              />
+            </div>
+
+            <div>
+              <label for="member-contact" class="field-label">連絡先</label>
+              <input
+                type="text"
+                id="member-contact"
+                class="text-input"
+                maxlength="100"
+                value="${escapeHtml(state.answers.member_contact)}"
+                placeholder="例：院内メール、内線・PHS番号など"
+                oninput="state.answers.member_contact = this.value"
+              />
+            </div>
+
+            <div>
+              <label for="member-note" class="field-label">ひとこと</label>
+              <input
+                type="text"
+                id="member-note"
+                class="text-input"
+                maxlength="200"
+                value="${escapeHtml(state.answers.member_note)}"
+                placeholder="関心のあることなど"
+                oninput="state.answers.member_note = this.value"
+              />
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * 画面描画：完了画面
+     */
+    function renderComplete() {
+      const p = state.lastPayload || {};
+      const demoHtml = DEMO_MODE ? `
+        <div class="demo-panel">
+          <details class="demo-details" open>
+            <summary class="demo-summary">
+              <span class="demo-summary-left">
+                <span class="demo-dot"></span>
+                <span>デモ確認用：回答内容プレビュー</span>
+              </span>
+              <svg class="demo-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </summary>
+            <div class="demo-body">
+              <div class="demo-row">
+                <span class="demo-key">送信日時</span>
+                <span class="demo-val">${escapeHtml(p.timestamp || '')}</span>
+              </div>
+              <div class="demo-row">
+                <span class="demo-key">Q1. 「もったいない」と感じる場面</span>
+                <span class="demo-val">${escapeHtml((p.q1_choices || []).join(' ／ ') || 'なし')}</span>
+                ${p.q1_other ? `<div class="demo-other">その他：${escapeHtml(p.q1_other)}</div>` : ''}
+              </div>
+              <div class="demo-row">
+                <span class="demo-key">Q1. 具体的な場所やアイデア（任意）</span>
+                <span class="demo-val">${escapeHtml(p.q1_place_idea || '（未入力）')}</span>
+              </div>
+              <div class="demo-row">
+                <span class="demo-key">Q2. 「そのまま」になってしまう理由</span>
+                ${p.q2_skipped
+                  ? `<span class="skip-tag skipped">自動スキップ済み（Q1で「特に気になる場面はない」のみ選択）</span>`
+                  : `<span class="skip-tag answered">回答済み</span>
+                     <span class="demo-val" style="margin-top:4px;">${escapeHtml((p.q2_choices || []).join(' ／ ') || 'なし')}</span>
+                     ${p.q2_other ? `<div class="demo-other">その他：${escapeHtml(p.q2_other)}</div>` : ''}`
+                }
+              </div>
+              <div class="demo-row">
+                <span class="demo-key">Q3. 無理なくできそうな取り組み</span>
+                <span class="demo-val">${escapeHtml((p.q3_choices || []).join(' ／ ') || 'なし')}</span>
+                ${p.q3_other ? `<div class="demo-other">その他：${escapeHtml(p.q3_other)}</div>` : ''}
+              </div>
+              <div class="demo-row">
+                <span class="demo-key">Q4. 節電を進めるうえで「避けてほしいこと」</span>
+                <span class="demo-val">${escapeHtml((p.q4_choices || []).join(' ／ ') || 'なし')}</span>
+                ${p.q4_other ? `<div class="demo-other">その他：${escapeHtml(p.q4_other)}</div>` : ''}
+              </div>
+              <div class="demo-row">
+                <span class="demo-key">協力メンバー募集（任意）</span>
+                <span class="demo-val">お名前：${escapeHtml(p.member_name || '（無記名）')}</span>
+                <span class="demo-val">連絡先：${escapeHtml(p.member_contact || '（未入力）')}</span>
+                <span class="demo-val">ひとこと：${escapeHtml(p.member_note || '（未入力）')}</span>
+              </div>
+            </div>
+          </details>
+
+          <button type="button" class="reset-btn" onclick="resetSurvey()">
+            最初からやり直す
+          </button>
+        </div>
+      ` : '';
+
+      return `
+        <div class="screen-view complete-wrap">
+          <div class="complete-circle" aria-hidden="true">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+
+          <h2 class="complete-title">ご回答ありがとうございました！</h2>
+
+          <p class="complete-message">
+            いただいた声はSDGs・グリーンホスピタル委員会ですべて目を通し、無理なくできるものから取り組みにつなげていきます。集計結果や今後の取り組みは、後日イントラネット等でご報告します。
+          </p>
+
+          ${demoHtml}
+        </div>
+      `;
+    }
+
+    /**
+     * 下部固定ナビゲーションバー更新
+     */
+    function updateBottomNav() {
+      const screen = state.currentScreen;
+
+      if (screen === 'complete') {
+        bottomNav.classList.add('hidden');
+        return;
+      }
+      bottomNav.classList.remove('hidden');
+
+      if (screen === 'cover') {
+        bottomNav.innerHTML = `
+          <button type="button" class="btn-primary" onclick="navigateTo('q1')">
+            <span>アンケートをはじめる</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        `;
+        return;
+      }
+
+      if (screen === 'q1' || screen === 'q2' || screen === 'q3' || screen === 'q4') {
+        const hasSelection = state.answers[screen + '_choices'].length > 0;
+        bottomNav.innerHTML = `
+          <div class="nav-row">
+            <button type="button" class="btn-secondary" onclick="handleBack()">戻る</button>
+            <button
+              type="button"
+              class="btn-primary ${hasSelection ? '' : 'inactive'}"
+              aria-disabled="${hasSelection ? 'false' : 'true'}"
+              onclick="handleNext()"
+            >
+              <span>次へ</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (screen === 'final') {
+        const submitInner = state.isSubmitting
+          ? `<svg class="spinner" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+               <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+             </svg>
+             <span>送信中...</span>`
+          : `<span>送信する</span>
+             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+               <line x1="22" y1="2" x2="11" y2="13"></line>
+               <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+             </svg>`;
+
+        bottomNav.innerHTML = `
+          <div class="nav-row">
+            <button type="button" class="btn-secondary" onclick="handleBack()" ${state.isSubmitting ? 'disabled' : ''}>戻る</button>
+            <button type="button" class="btn-primary" onclick="handleSubmit()" ${state.isSubmitting ? 'disabled' : ''}>
+              ${submitInner}
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    /**
+     * 「次へ」ボタン処理（バリデーション・Q2自動スキップ制御）
+     */
+    function handleNext() {
+      const screen = state.currentScreen;
+      const selected = state.answers[screen + '_choices'];
+
+      if (selected.length === 0) {
+        showToast('あてはまるものを1つ以上選択してください');
+        return;
+      }
+
+      const qConfig = QUESTIONS[screen];
+      if (selected.includes(qConfig.otherOption) && !state.answers[screen + '_other'].trim()) {
+        showToast('「その他」の内容をご記入ください');
+        const otherInput = document.getElementById('other-input-' + screen);
+        if (otherInput) otherInput.focus();
+        return;
+      }
+
+      if (screen === 'q1') {
+        if (shouldSkipQ2()) {
+          state.answers.q2_skipped = true;
+          state.answers.q2_choices = [];
+          state.answers.q2_other = '';
+          navigateTo('q3');
+        } else {
+          state.answers.q2_skipped = false;
+          navigateTo('q2');
+        }
+      } else if (screen === 'q2') {
+        navigateTo('q3');
+      } else if (screen === 'q3') {
+        navigateTo('q4');
+      } else if (screen === 'q4') {
+        navigateTo('final');
+      }
+    }
+
+    /**
+     * 「戻る」ボタン処理（Q2スキップ時はQ3からQ1へ直接戻る）
+     */
+    function handleBack() {
+      // ブラウザ履歴と同期している場合は、ブラウザの「戻る」と同じ動きにする
+      if (historyEnabled && history.state && history.state.screen && history.state.screen !== 'cover') {
+        history.back();
+        return;
+      }
+      const screen = state.currentScreen;
+      if (screen === 'q1') {
+        navigateTo('cover');
+      } else if (screen === 'q2') {
+        navigateTo('q1');
+      } else if (screen === 'q3') {
+        if (state.answers.q2_skipped || shouldSkipQ2()) {
+          navigateTo('q1');
+        } else {
+          navigateTo('q2');
+        }
+      } else if (screen === 'q4') {
+        navigateTo('q3');
+      } else if (screen === 'final') {
+        navigateTo('q4');
+      }
+    }
+
+    /**
+     * 送信処理（DEMO_MODE / 本番GAS連携）
+     */
+    async function handleSubmit() {
+      if (state.isSubmitting) return;
+      state.isSubmitting = true;
+      updateBottomNav();
+
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const timestamp = now.getFullYear() + '/' + pad(now.getMonth() + 1) + '/' + pad(now.getDate()) + ' ' +
+                        pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+
+      const payload = {
+        timestamp: timestamp,
+        q1_choices: state.answers.q1_choices,
+        q1_other: state.answers.q1_other.trim(),
+        q1_place_idea: state.answers.q1_place_idea.trim(),
+        q2_skipped: state.answers.q2_skipped,
+        q2_choices: state.answers.q2_skipped ? [] : state.answers.q2_choices,
+        q2_other: state.answers.q2_skipped ? '' : state.answers.q2_other.trim(),
+        q3_choices: state.answers.q3_choices,
+        q3_other: state.answers.q3_other.trim(),
+        q4_choices: state.answers.q4_choices,
+        q4_other: state.answers.q4_other.trim(),
+        member_name: state.answers.member_name.trim(),
+        member_contact: state.answers.member_contact.trim(),
+        member_note: state.answers.member_note.trim()
+      };
+
+      state.lastPayload = payload;
+
+      try {
+        if (DEMO_MODE) {
+          // デモモード：送信演出のみ実行
+          await new Promise(resolve => setTimeout(resolve, 550));
+        } else if (!GAS_ENDPOINT_URL) {
+          // 本番モードで送信先未設定：回答が失われるのを防ぐため完了にしない
+          throw new Error('GAS_ENDPOINT_URL が未設定です');
+        } else {
+          // 本番モード：Google Apps ScriptへPOST送信
+          await fetch(GAS_ENDPOINT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify(payload)
+          });
+        }
+        state.isSubmitting = false;
+        navigateTo('complete');
+      } catch (error) {
+        console.error('送信エラー:', error);
+        state.isSubmitting = false;
+        updateBottomNav();
+        showToast('送信に失敗しました。通信環境をご確認のうえ再度お試しください。');
+      }
+    }
+
+    /**
+     * 最初からやり直す
+     */
+    function resetSurvey() {
+      state = createInitialState();
+      navigateTo('cover');
+    }
+
+    /**
+     * 画面全体を描画
+     */
+    function render() {
+      updateHeader();
+      const screen = state.currentScreen;
+
+      if (screen === 'cover') {
+        appContent.innerHTML = renderCover();
+      } else if (screen === 'q1' || screen === 'q2' || screen === 'q3' || screen === 'q4') {
+        appContent.innerHTML = renderQuestion(screen);
+      } else if (screen === 'final') {
+        appContent.innerHTML = renderFinal();
+      } else if (screen === 'complete') {
+        appContent.innerHTML = renderComplete();
+      }
+
+      updateBottomNav();
+    }
+
+    /**
+     * スマホの「戻る」操作（ブラウザの戻る・スワイプ）でアンケート内を1画面戻す
+     */
+    window.addEventListener('popstate', function (event) {
+      const target = event.state && event.state.screen;
+      if (!target) return;
+      if (state.currentScreen === 'complete' || state.isSubmitting) {
+        // 送信後・送信中は前の画面に戻さない（二重送信防止）
+        try { history.pushState({ screen: state.currentScreen }, ''); } catch (e) {}
+        return;
+      }
+      navigateTo(target, true);
+    });
+
+    // 初期描画
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        history.replaceState({ screen: 'cover' }, '');
+        historyEnabled = true;
+      } catch (e) {
+        historyEnabled = false;
+      }
+      render();
+    });
+  </script>
+</body>
+</html>
